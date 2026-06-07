@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Inventory - Premium Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background: radial-gradient(circle at top right, #fdfcfb 0%, #e2d1c3 100%);
+            min-height: 100vh;
+        }
+
+        .glass-card {
+            background: rgba(255, 255, 255, 0.75);
+            backdrop-filter: blur(15px);
+            border: 1px solid rgba(255, 255, 255, 0.4);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.03);
+        }
+
+        .table-row-hover:hover {
+            background: rgba(255, 255, 255, 0.5);
+            transform: translateY(-1px);
+            transition: all 0.2s ease;
+        }
+
+        .custom-scrollbar::-webkit-scrollbar {
+            height: 6px;
+        }
+
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 10px;
+        }
+
+        #navbar-placeholder {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .filter-chip {
+            transition: all 0.3s ease;
+        }
+
+        .filter-chip:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+        }
+
+        .filter-chip.active {
+            background: linear-gradient(135deg, #dc2626 0%, #991b1b 100%);
+            color: white;
+            border-color: transparent;
+        }
+
+        .star-rating {
+            color: #fbbf24;
+        }
+
+        .sort-btn {
+            position: relative;
+            overflow: hidden;
+        }
+
+        .sort-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+            transition: left 0.5s;
+        }
+
+        .sort-btn:hover::before {
+            left: 100%;
+        }
+    </style>
+</head>
+
+<body class="text-slate-800 pb-12">
+    <div id="navbar-placeholder"></div>
+
+    <div class="container mx-auto px-6 py-12 max-w-7xl">
+        <div class="flex flex-col md:flex-row md:items-center justify-between mb-10 gap-6">
+            <div class="flex items-center gap-4">
+                <div class="w-2 h-10 bg-red-600 rounded-full"></div>
+                <div>
+                    <h2 class="text-3xl font-black text-slate-900 tracking-tight">Product Inventory</h2>
+                    <p class="text-slate-500 text-sm font-medium">Manage and track your listed products</p>
+                </div>
+            </div>
+            <button onclick="goToCreateProduct()" 
+                class="bg-slate-900 hover:bg-red-600 text-white font-bold px-8 py-4 rounded-2xl transition-all duration-300 flex items-center justify-center gap-3 shadow-xl shadow-slate-200 transform hover:-translate-y-1">
+                <i class="fas fa-plus text-xs"></i>
+                <span>Add New Product</span>
+            </button>
+        </div>
+
+        <!-- Filters Section -->
+        <div class="glass-card rounded-[32px] p-8 mb-6">
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <!-- Category Filter -->
+                <div>
+                    <label class="text-xs font-black uppercase tracking-widest text-slate-400 mb-3 block">
+                        <i class="fas fa-layer-group mr-2"></i>Category
+                    </label>
+                    <select id="category-filter" class="w-full bg-white border border-slate-200 rounded-xl px-4 py-3 text-sm font-bold focus:ring-2 focus:ring-red-500/20 cursor-pointer transition-all outline-none">
+                        <option value="all">All Categories</option>
+                    </select>
+                </div>
+
+                <!-- Rating Filter -->
+                <div>
+                    <label class="text-xs font-black uppercase tracking-widest text-slate-400 mb-3 block">
+                        <i class="fas fa-star mr-2"></i>Minimum Rating
+                    </label>
+                    <select id="rating-filter" class="w-full bg-white border border-slate-200 rounded-xl px-4 py-3 text-sm font-bold focus:ring-2 focus:ring-red-500/20 cursor-pointer transition-all outline-none">
+                        <option value="0">All Ratings</option>
+                        <option value="4">⭐ 4+ Stars</option>
+                        <option value="3">⭐ 3+ Stars</option>
+                        <option value="2">⭐ 2+ Stars</option>
+                        <option value="1">⭐ 1+ Stars</option>
+                    </select>
+                </div>
+
+                <!-- Price Sort -->
+                <div>
+                    <label class="text-xs font-black uppercase tracking-widest text-slate-400 mb-3 block">
+                        <i class="fas fa-sort-amount-down mr-2"></i>Sort by Price
+                    </label>
+                    <select id="price-sort" class="w-full bg-white border border-slate-200 rounded-xl px-4 py-3 text-sm font-bold focus:ring-2 focus:ring-red-500/20 cursor-pointer transition-all outline-none">
+                        <option value="default">Default Order</option>
+                        <option value="low-high">Price: Low to High</option>
+                        <option value="high-low">Price: High to Low</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Active Filters Display -->
+            <div id="active-filters" class="mt-6 flex flex-wrap gap-2 items-center hidden">
+                <span class="text-xs font-bold text-slate-400 uppercase tracking-wider">Active Filters:</span>
+            </div>
+        </div>
+
+        <!-- Products Table -->
+        <div class="glass-card rounded-[32px] overflow-hidden">
+            <div class="flex flex-col sm:flex-row justify-between items-center p-8 border-b border-slate-200/60 gap-4">
+                <div class="flex items-center gap-4">
+                    <span class="text-xs font-bold uppercase tracking-widest text-slate-400">Show</span>
+                    <select id="entries-select" class="bg-slate-100 border-none rounded-xl px-4 py-2.5 text-sm font-bold focus:ring-2 focus:ring-red-500/20 cursor-pointer">
+                        <option value="10">10 Rows</option>
+                        <option value="25">25 Rows</option>
+                        <option value="50">50 Rows</option>
+                    </select>
+                </div>
+                <div class="relative w-full sm:w-80">
+                    <i class="fas fa-search absolute left-5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
+                    <input type="text" id="search-input" placeholder="Search by name or brand..." 
+                        class="w-full pl-12 pr-5 py-3.5 bg-slate-100 border-none rounded-2xl text-sm font-medium focus:bg-white focus:ring-2 focus:ring-red-500/20 transition-all outline-none">
+                </div>
+            </div>
+
+            <div class="overflow-x-auto custom-scrollbar">
+                <table id="products-table" class="min-w-full">
+                    <thead class="bg-slate-50/50">
+                        <tr>
+                            <th class="px-8 py-5 text-left text-[11px] font-black text-slate-400 uppercase tracking-[2px]">ID</th>
+                            <th class="px-8 py-5 text-left text-[11px] font-black text-slate-400 uppercase tracking-[2px]">Product Info</th>
+                            <th class="px-8 py-5 text-left text-[11px] font-black text-slate-400 uppercase tracking-[2px]">Category</th>
+                            <th class="px-8 py-5 text-left text-[11px] font-black text-slate-400 uppercase tracking-[2px]">Rating</th>
+                            <th class="px-8 py-5 text-left text-[11px] font-black text-slate-400 uppercase tracking-[2px]">Price</th>
+                            <th class="px-8 py-5 text-right text-[11px] font-black text-slate-400 uppercase tracking-[2px]">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="table-body" class="divide-y divide-slate-100">
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="flex flex-col sm:flex-row justify-between items-center p-8 bg-slate-50/40 gap-6">
+                <div class="text-sm font-medium text-slate-500">
+                    Showing <span id="showing-start" class="text-slate-900 font-bold">0</span> - <span id="showing-end" class="text-slate-900 font-bold">0</span> 
+                    of <span id="total-entries" class="text-slate-900 font-bold">0</span> items
+                </div>
+                <div class="flex items-center gap-3">
+                    <button id="prev-btn" class="w-11 h-11 flex items-center justify-center border border-slate-200 rounded-xl bg-white text-slate-600 hover:bg-slate-900 hover:text-white disabled:opacity-30 transition-all">
+                        <i class="fas fa-chevron-left text-xs"></i>
+                    </button>
+                    <div id="pagination-numbers" class="flex gap-2"></div>
+                    <button id="next-btn" class="w-11 h-11 flex items-center justify-center border border-slate-200 rounded-xl bg-white text-slate-600 hover:bg-slate-900 hover:text-white disabled:opacity-30 transition-all">
+                        <i class="fas fa-chevron-right text-xs"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="footer-placeholder"></div>
+
+    <script src="api.js"></script>
+    <script src="navbar.js"></script>
+    
+    <script>
+        function goToCreateProduct() {
+            localStorage.removeItem("editProduct");
+            window.location.href = "create-product.html";
+        }
+
+        let currentPage = 1;
+        let entriesPerPage = 10;
+        let totalPages = 1;
+        let allProducts = [];
+
+        // Filter states
+        let selectedCategory = 'all';
+        let selectedRating = 0;
+        let selectedSort = 'default';
+
+        document.addEventListener("DOMContentLoaded", function () {
+            const token = localStorage.getItem("authToken");
+            if (!token) {
+                window.location.href = "login.html";
+                return;
+            }
+
+            const tableBody = document.getElementById("table-body");
+            const entriesSelect = document.getElementById("entries-select");
+            const searchInput = document.getElementById("search-input");
+            const prevBtn = document.getElementById("prev-btn");
+            const nextBtn = document.getElementById("next-btn");
+            const categoryFilter = document.getElementById("category-filter");
+            const ratingFilter = document.getElementById("rating-filter");
+            const priceSort = document.getElementById("price-sort");
+
+            // Event Listeners
+            entriesSelect.addEventListener("change", () => {
+                entriesPerPage = parseInt(entriesSelect.value);
+                currentPage = 1;
+                processAndRender();
+            });
+
+            searchInput.addEventListener("input", () => {
+                currentPage = 1;
+                processAndRender();
+            });
+
+            categoryFilter.addEventListener("change", (e) => {
+                selectedCategory = e.target.value;
+                currentPage = 1;
+                processAndRender();
+                updateActiveFilters();
+            });
+
+            ratingFilter.addEventListener("change", (e) => {
+                selectedRating = parseFloat(e.target.value);
+                currentPage = 1;
+                processAndRender();
+                updateActiveFilters();
+            });
+
+            priceSort.addEventListener("change", (e) => {
+                selectedSort = e.target.value;
+                currentPage = 1;
+                processAndRender();
+                updateActiveFilters();
+            });
+
+            prevBtn.addEventListener("click", () => {
+                if (currentPage > 1) { currentPage--; processAndRender(); }
+            });
+
+            nextBtn.addEventListener("click", () => {
+                if (currentPage < totalPages) { currentPage++; processAndRender(); }
+            });
+
+            function loadProducts() {
+                fetch(API.GET_MY_PRODUCTS, {
+                    method: "GET",
+                    headers: {
+                        "Content-Type": "application/json",
+                        Authorization: "Bearer " + token,
+                    },
+                })
+                .then(res => res.json())
+                .then(data => {
+                    allProducts = Array.isArray(data) ? data : [];
+                    populateCategoryFilter();
+                    processAndRender();
+                })
+                .catch(err => {
+                    console.error("Load error:", err);
+                    tableBody.innerHTML = `<tr><td colspan="6" class="px-8 py-10 text-center text-red-500">Error loading data.</td></tr>`;
+                });
+            }
+
+            function populateCategoryFilter() {
+                const categories = new Set();
+                allProducts.forEach(p => {
+                    const cat = p.category || p.type || 'General';
+                    categories.add(cat);
+                });
+
+                categoryFilter.innerHTML = '<option value="all">All Categories</option>';
+                Array.from(categories).sort().forEach(cat => {
+                    const option = document.createElement('option');
+                    option.value = cat;
+                    option.textContent = cat;
+                    categoryFilter.appendChild(option);
+                });
+            }
+
+            function processAndRender() {
+                const searchTerm = searchInput.value.toLowerCase();
+                
+                // Filter by search
+                let filtered = allProducts.filter(p => 
+                    (p.brand + " " + (p.model || "")).toLowerCase().includes(searchTerm)
+                );
+
+                // Filter by category
+                if (selectedCategory !== 'all') {
+                    filtered = filtered.filter(p => {
+                        const cat = p.category || p.type || 'General';
+                        return cat === selectedCategory;
+                    });
+                }
+
+                // Filter by rating
+                if (selectedRating > 0) {
+                    filtered = filtered.filter(p => {
+                        const rating = p.rating || 0;
+                        return rating >= selectedRating;
+                    });
+                }
+
+                // Sort by price
+                if (selectedSort === 'low-high') {
+                    filtered.sort((a, b) => (parseFloat(a.price) || 0) - (parseFloat(b.price) || 0));
+                } else if (selectedSort === 'high-low') {
+                    filtered.sort((a, b) => (parseFloat(b.price) || 0) - (parseFloat(a.price) || 0));
+                }
+
+                totalPages = Math.ceil(filtered.length / entriesPerPage) || 1;
+                const start = (currentPage - 1) * entriesPerPage;
+                const paginated = filtered.slice(start, start + entriesPerPage);
+
+                document.getElementById("total-entries").textContent = filtered.length;
+                document.getElementById("showing-start").textContent = filtered.length > 0 ? start + 1 : 0;
+                document.getElementById("showing-end").textContent = Math.min(start + entriesPerPage, filtered.length);
+
+                renderTable(paginated);
+                updatePaginationUI();
+            }
+
+            function renderTable(products) {
+                tableBody.innerHTML = "";
+                if (products.length === 0) {
+                    tableBody.innerHTML = `<tr><td colspan="6" class="px-8 py-20 text-center text-slate-400 italic">No products found...</td></tr>`;
+                    return;
+                }
+
+                products.forEach(p => {
+                    const tr = document.createElement("tr");
+                    tr.className = "table-row-hover group";
+                    
+                    const rating = p.rating || 0;
+                    const fullStars = Math.floor(rating);
+                    const hasHalfStar = rating % 1 >= 0.5;
+                    let starsHTML = '';
+                    
+                    for (let i = 0; i < 5; i++) {
+                        if (i < fullStars) {
+                            starsHTML += '<i class="fas fa-star text-yellow-400"></i>';
+                        } else if (i === fullStars && hasHalfStar) {
+                            starsHTML += '<i class="fas fa-star-half-alt text-yellow-400"></i>';
+                        } else {
+                            starsHTML += '<i class="far fa-star text-slate-300"></i>';
+                        }
+                    }
+
+                    tr.innerHTML = `
+                        <td class="px-8 py-5 text-xs font-bold text-slate-400">#${p.id}</td>
+                        <td class="px-8 py-5">
+                            <div class="flex items-center gap-4">
+                                <img src="${p.imageUrl || 'https://via.placeholder.com/80'}" class="w-12 h-12 object-cover rounded-xl border border-slate-100 shadow-sm" />
+                                <div>
+                                    <div class="text-sm font-black text-slate-900">${p.brand}</div>
+                                    <div class="text-xs font-medium text-slate-500">${p.model || 'No model'}</div>
+                                </div>
+                            </div>
+                        </td>
+                        <td class="px-8 py-5">
+                            <span class="px-3 py-1.5 text-[10px] font-black uppercase tracking-wider rounded-lg bg-white border border-slate-200 text-slate-500 group-hover:text-red-600 transition-colors">
+                                ${p.category || p.type || 'General'}
+                            </span>
+                        </td>
+                        <td class="px-8 py-5">
+                            <div class="flex items-center gap-2">
+                                <div class="flex gap-0.5 text-xs">
+                                    ${starsHTML}
+                                </div>
+                                <span class="text-xs font-bold text-slate-600">${rating.toFixed(1)}</span>
+                            </div>
+                        </td>
+                        <td class="px-8 py-5">
+                            <span class="text-base font-black text-slate-900">$${p.price}</span>
+                        </td>
+                        <td class="px-8 py-5 text-right">
+                            <div class="flex justify-end gap-3 opacity-0 group-hover:opacity-100 transition-opacity">
+                                <button onclick='editProduct(${JSON.stringify(p)})' class="w-9 h-9 flex items-center justify-center bg-white text-slate-400 hover:text-emerald-600 hover:bg-emerald-50 rounded-lg shadow-sm border border-slate-100 transition-all">
+                                    <i class="fas fa-edit text-xs"></i>
+                                </button>
+                                <button onclick="deleteProduct(${p.id})" class="w-9 h-9 flex items-center justify-center bg-white text-slate-400 hover:text-red-600 hover:bg-red-50 rounded-lg shadow-sm border border-slate-100 transition-all">
+                                    <i class="fas fa-trash text-xs"></i>
+                                </button>
+                            </div>
+                        </td>
+                    `;
+                    tableBody.appendChild(tr);
+                });
+            }
+
+            function updatePaginationUI() {
+                const nav = document.getElementById("pagination-numbers");
+                nav.innerHTML = "";
+                for (let i = 1; i <= totalPages; i++) {
+                    const btn = document.createElement("button");
+                    btn.textContent = i;
+                    btn.className = `w-11 h-11 flex items-center justify-center rounded-xl text-sm font-bold transition-all ${
+                        i === currentPage ? "bg-slate-900 text-white shadow-lg shadow-slate-200" : "text-slate-500 hover:bg-white border border-transparent hover:border-slate-200"
+                    }`;
+                    btn.onclick = () => { currentPage = i; processAndRender(); };
+                    nav.appendChild(btn);
+                }
+                prevBtn.disabled = currentPage === 1;
+                nextBtn.disabled = currentPage === totalPages;
+            }
+
+            function updateActiveFilters() {
+                const container = document.getElementById("active-filters");
+                const chips = [];
+
+                if (selectedCategory !== 'all') {
+                    chips.push(`Category: ${selectedCategory}`);
+                }
+
+                if (selectedRating > 0) {
+                    chips.push(`Rating: ${selectedRating}+ stars`);
+                }
+
+                if (selectedSort !== 'default') {
+                    const sortLabel = selectedSort === 'low-high' ? 'Price: Low to High' : 'Price: High to Low';
+                    chips.push(sortLabel);
+                }
+
+                if (chips.length > 0) {
+                    container.classList.remove('hidden');
+                    const existingChips = container.querySelectorAll('.filter-chip');
+                    existingChips.forEach(chip => chip.remove());
+
+                    chips.forEach(chipText => {
+                        const chip = document.createElement('span');
+                        chip.className = 'filter-chip px-3 py-1.5 bg-red-100 text-red-700 text-xs font-bold rounded-lg border border-red-200';
+                        chip.textContent = chipText;
+                        container.appendChild(chip);
+                    });
+                } else {
+                    container.classList.add('hidden');
+                }
+            }
+
+            window.deleteProduct = (id) => {
+                if (!confirm("Are you sure you want to delete this product?")) return;
+                fetch(API.DELETE_PRODUCT(id), {
+                    method: "DELETE",
+                    headers: { Authorization: "Bearer " + token }
+                })
+                .then(res => {
+                    if(res.ok) {
+                        allProducts = allProducts.filter(p => p.id !== id);
+                        processAndRender();
+                    }
+                });
+            };
+
+            window.editProduct = (p) => {
+                localStorage.setItem("editProduct", JSON.stringify(p));
+                window.location.href = "create-product.html";
+            };
+
+            loadProducts();
+        });
+    </script> 
+</body>
+</html>

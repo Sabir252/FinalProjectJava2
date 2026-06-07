@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="az">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Səbət - Dashboard</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background: radial-gradient(circle at top right, #fdfcfb 0%, #e2d1c3 100%);
+      min-height: 100vh;
+    }
+
+    .glass-card {
+      background: rgba(255, 255, 255, 0.85);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.4);
+      box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.05);
+    }
+    
+    /* Input sayı oxları üçün */
+    input[type=number]::-webkit-inner-spin-button,
+    input[type=number]::-webkit-outer-spin-button {
+      opacity: 1;
+    }
+  </style>
+</head>
+
+<body class="text-slate-800">
+  <div id="navbar-placeholder"></div>
+
+  <div class="container mx-auto px-6 py-12">
+    <div class="flex items-center gap-3 mb-10">
+      <div class="w-2 h-8 bg-red-600 rounded-full"></div>
+      <h2 class="text-3xl font-extrabold text-slate-900 tracking-tight">Alış-veriş Səbəti</h2>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-10">
+      <div class="lg:col-span-2 space-y-4">
+        <div class="glass-card rounded-[24px] overflow-x-auto">
+          <table class="w-full text-left min-w-[600px]">
+            <thead>
+              <tr class="border-b border-slate-100 bg-white/50">
+                <th class="py-5 px-6 text-xs uppercase font-bold text-slate-400 tracking-widest">Məhsul</th>
+                <th class="py-5 px-6 text-xs uppercase font-bold text-slate-400 tracking-widest">Qiymət</th>
+                <th class="py-5 px-6 text-xs uppercase font-bold text-slate-400 tracking-widest">Sayı</th>
+                <th class="py-5 px-6 text-xs uppercase font-bold text-slate-400 tracking-widest text-right">Cəmi</th>
+              </tr>
+            </thead>
+            <tbody id="cart-items" class="divide-y divide-slate-100">
+              </tbody>
+          </table>
+        </div>
+        
+        <a href="../Shop/shop.html" class="inline-flex items-center gap-2 text-sm font-semibold text-slate-500 hover:text-red-600 transition-colors mt-4">
+          <i class="fas fa-arrow-left text-xs"></i>
+          Alış-verişə davam et
+        </a>
+      </div>
+
+      <div class="lg:col-span-1">
+        <div class="glass-card p-8 rounded-[32px] sticky top-24">
+          <h3 class="text-xl font-bold text-slate-900 mb-6">Sifarişin Özəti</h3>
+          
+          <div class="space-y-4 mb-8">
+            <div class="flex justify-between items-center text-slate-500">
+              <span class="text-sm">Ara cəmi</span>
+              <span id="subtotal" class="font-semibold text-slate-900">0.00 ₼</span>
+            </div>
+            <div class="flex justify-between items-center text-slate-500">
+              <span class="text-sm">Çatdırılma</span>
+              <span class="text-green-600 font-bold text-xs uppercase tracking-widest">Pulsuz</span>
+            </div>
+            <div class="h-px bg-slate-100 my-4"></div>
+            <div class="flex justify-between items-end">
+              <div>
+                <p class="text-sm font-bold text-slate-900 uppercase">Ümumi Məbləğ</p>
+                <p class="text-[10px] text-slate-400 uppercase tracking-tighter">Bütün vergilər daxildir</p>
+              </div>
+              <span id="total" class="text-2xl font-black text-red-600 tracking-tighter">0.00 ₼</span>
+            </div>
+          </div>
+
+          <button id="proceedCheckout"
+            class="w-full bg-slate-900 hover:bg-red-600 text-white font-bold py-4 px-6 rounded-2xl shadow-xl transition-all hover:scale-[1.02] active:scale-95 flex items-center justify-center gap-3 group">
+            Sifarişi rəsmiləşdir
+            <i class="fas fa-chevron-right text-[10px] group-hover:translate-x-1 transition-transform"></i>
+          </button>
+          
+          <div class="mt-6 flex items-center justify-center gap-4 text-slate-400">
+             <i class="fab fa-cc-visa text-xl"></i>
+             <i class="fab fa-cc-mastercard text-xl"></i>
+             <i class="fas fa-shield-alt text-lg"></i>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      // LocalStorage-dan datanı çəkərkən səhv olsa boş array qaytar
+      let cartItems = [];
+      try {
+        cartItems = JSON.parse(localStorage.getItem("cart")) || [];
+      } catch (e) {
+        cartItems = [];
+      }
+
+      function displayCart() {
+        const cartContainer = document.getElementById("cart-items");
+        cartContainer.innerHTML = "";
+
+        if (cartItems.length === 0) {
+          cartContainer.innerHTML = `
+            <tr>
+              <td colspan="4" class="py-20 text-center">
+                <div class="flex flex-col items-center">
+                  <div class="w-16 h-16 bg-slate-50 rounded-full flex items-center justify-center mb-4">
+                    <i class="fas fa-shopping-cart text-slate-300 text-2xl"></i>
+                  </div>
+                  <p class="text-slate-400 font-medium">Səbətiniz hal-hazırda boşdur.</p>
+                </div>
+              </td>
+            </tr>`;
+          updateTotals(0);
+          return;
+        }
+
+        let subtotal = 0;
+
+        cartItems.forEach((item, index) => {
+          // XƏTA QARŞISINI ALMAQ ÜÇÜN: Qiyməti və şəkli dəqiqləşdir
+          const price = parseFloat(item.price) || 0;
+          const quantity = parseInt(item.quantity) || 1;
+          const image = item.imageUrl || item.imgUrl || 'https://via.placeholder.com/150?text=No+Image';
+          
+          const itemSubtotal = price * quantity;
+          subtotal += itemSubtotal;
+
+          const row = document.createElement("tr");
+          row.className = "group hover:bg-white/50 transition-colors";
+
+          row.innerHTML = `
+            <td class="py-6 px-6">
+                <div class="flex items-center gap-4">
+                    <div class="relative">
+                        <img src="${image}" alt="Product" class="w-16 h-16 object-cover rounded-xl shadow-sm border border-white">
+                        <button class="absolute -top-2 -left-2 w-6 h-6 bg-white shadow-md rounded-full flex items-center justify-center text-slate-400 hover:text-red-600 hover:scale-110 transition-all remove-btn" data-index="${index}">
+                            <i class="fas fa-times text-[10px]"></i>
+                        </button>
+                    </div>
+                    <div>
+                        <p class="font-bold text-slate-900 text-sm line-clamp-1">${item.brand || 'Məhsul'}</p>
+                        <p class="text-xs text-slate-500 line-clamp-1">${item.model || ''}</p>
+                    </div>
+                </div>
+            </td>
+            <td class="py-6 px-6 text-sm font-semibold text-slate-700">${price.toFixed(2)} ₼</td>
+            <td class="py-6 px-6">
+                <div class="inline-flex items-center bg-slate-100 rounded-xl p-1 border border-slate-200">
+                    <input type="number" min="1" value="${quantity}" 
+                           class="w-12 bg-transparent text-center text-sm font-bold focus:outline-none quantity-input"
+                           data-index="${index}">
+                </div>
+            </td>
+            <td class="py-6 px-6 text-right font-black text-slate-900">${itemSubtotal.toFixed(2)} ₼</td>
+          `;
+
+          cartContainer.appendChild(row);
+        });
+
+        updateTotals(subtotal);
+
+        // Eventləri yenidən bağla
+        document.querySelectorAll(".quantity-input").forEach(input => {
+          input.addEventListener("change", updateQuantity);
+        });
+        document.querySelectorAll(".remove-btn").forEach(btn => {
+          btn.addEventListener("click", removeItem);
+        });
+      }
+
+      function updateTotals(subtotal) {
+        const subtotalEl = document.getElementById("subtotal");
+        const totalEl = document.getElementById("total");
+        
+        if (subtotalEl) subtotalEl.textContent = subtotal.toFixed(2) + " ₼";
+        if (totalEl) totalEl.textContent = subtotal.toFixed(2) + " ₼";
+      }
+
+      function updateQuantity(event) {
+        const index = parseInt(event.target.getAttribute("data-index"));
+        const newQuantity = parseInt(event.target.value);
+        if (newQuantity > 0) {
+          cartItems[index].quantity = newQuantity;
+          localStorage.setItem("cart", JSON.stringify(cartItems));
+          displayCart();
+        } else {
+          event.target.value = 1;
+        }
+      }
+
+      function removeItem(event) {
+        const button = event.target.closest('.remove-btn');
+        const index = parseInt(button.getAttribute("data-index"));
+        cartItems.splice(index, 1);
+        localStorage.setItem("cart", JSON.stringify(cartItems));
+        displayCart();
+      }
+
+      // Səhifə açılanda göstər
+      displayCart();
+
+      // Checkout düyməsi
+      const checkoutBtn = document.getElementById("proceedCheckout");
+      if (checkoutBtn) {
+        checkoutBtn.addEventListener("click", function () {
+          if (cartItems.length === 0) {
+            alert("Səbətiniz boşdur!");
+          } else {
+            // Əgər checkout.html yoxdursa bura diqqət et
+            window.location.href = "checkout.html";
+          }
+        });
+      }
+    });
+  </script>
+
+  <script src="https://kit.fontawesome.com/558b0d9e50.js" crossorigin="anonymous"></script>
+  <script src="navbar.js"></script>
+</body>
+
+</html>

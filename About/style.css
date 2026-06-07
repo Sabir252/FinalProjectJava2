@@ -1,0 +1,147 @@
+ .about-container {
+     height: 100vh;
+     width: 80%;
+     display: flex;
+     justify-content: space-between;
+     margin: 0px auto;
+ }
+
+ .about-text {
+     width: 46%;
+ }
+
+ .about-text h1 {
+     font-weight: 600;
+     font-size: 54px;
+     line-height: 64px;
+     letter-spacing: 3px;
+     font-style: semi-bold;
+     font-family: Roboto, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
+ }
+
+ .about-text p {
+     font-weight: 400;
+     font-style: regular;
+     line-height: 26px;
+ }
+
+ .container {
+     display: flex;
+     flex-wrap: nowrap;
+     justify-content: space-between;
+     width: 80%;
+     margin: 20px auto;
+ }
+
+ .container .h4 {
+     font-size: 32px;
+     line-height: 30px;
+     letter-spacing: 1px;
+     font-style: medium;
+     font-weight: 500;
+     width: 207px;
+     height: 30px;
+     font-weight: 500;
+     font-family: Roboto, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
+ }
+
+ .card h6 {
+     font-weight: 400;
+     font-size: 16px;
+     line-height: 24px;
+ }
+
+ .about-image img {
+     height: 500px;
+ }
+
+ .container .card i {
+     margin-top: -200px;
+ }
+
+ * {
+     margin: 0;
+     padding: 0;
+     box-sizing: border-box;
+ }
+
+ body {
+     font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+     background-color: #fff;
+ }
+
+ .header {
+     display: flex;
+     justify-content: space-between;
+     align-items: center;
+     padding: 15px 50px;
+     background-color: #fff;
+     box-shadow: 0 1px 5px rgba(0, 0, 0, 0.05);
+     padding-top: 20px;
+ }
+
+ .logo {
+     font-weight: 700;
+     font-size: 20px;
+     width: 157px;
+     height: 24px;
+ }
+
+ .nav {
+     display: flex;
+     align-items: center;
+     gap: 25px;
+     margin-left: -370px;
+     width: 460px;
+     height: 24px;
+ }
+
+ .nav a {
+     text-decoration: none;
+     color: #000;
+     font-size: 14px;
+ }
+
+ .nav a:hover,
+ .nav .active {
+     text-decoration: underline;
+ }
+
+ .btn-red {
+     background-color: #EB3E32;
+     color: #fff;
+     padding: 6px 16px;
+     border: none;
+     border-radius: 4px;
+     font-size: 14px;
+     cursor: pointer;
+     text-decoration: none;
+ }
+
+ .search-login-wrapper {
+     display: flex;
+     align-items: center;
+     gap: 15px;
+ }
+
+ .search-box {
+     display: flex;
+     align-items: center;
+     background-color: #f5f5f5;
+     border-radius: 4px;
+     padding: 8px 12px;
+     gap: 10px;
+ }
+
+ .search-box input {
+     border: none;
+     background: transparent;
+     font-size: 14px;
+     outline: none;
+     width: 160px;
+ }
+
+ .search-box i {
+     color: #000;
+     font-size: 14px;
+ }

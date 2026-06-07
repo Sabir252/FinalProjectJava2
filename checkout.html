@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Checkout - Premium Experience</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background: radial-gradient(circle at top right, #fdfcfb 0%, #e2d1c3 100%);
+            min-height: 100vh;
+        }
+
+        .glass-card {
+            background: rgba(255, 255, 255, 0.75);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.4);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.05);
+        }
+
+        .input-field {
+            transition: all 0.2s ease-in-out;
+            background: rgba(255, 255, 255, 0.9);
+            border: 1px solid #e2e8f0;
+        }
+
+        .input-field:focus {
+            border-color: #dc2626;
+            box-shadow: 0 0 0 4px rgba(220, 38, 38, 0.1);
+            background: white;
+            transform: translateY(-1px);
+        }
+
+        .notification-wrapper {
+            position: fixed;
+            top: 24px;
+            right: 24px;
+            z-index: 1000;
+        }
+
+        #navbar-placeholder {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+    </style>
+</head>
+
+<body class="text-slate-800">
+    <div id="navbar-placeholder"></div>
+
+    <div class="container mx-auto px-4 py-12 max-w-6xl">
+        <div class="mb-10">
+            <h2 class="text-3xl font-black text-slate-900 tracking-tight">Complete Your Order</h2>
+            <p class="text-slate-500 mt-1">Please provide your details to finish the purchase.</p>
+        </div>
+
+        <div class="flex flex-col lg:flex-row gap-8">
+            <div class="w-full lg:w-7/12">
+                <div class="glass-card rounded-[2.5rem] p-8 md:p-10">
+                    <h4 class="text-xl font-bold mb-8 flex items-center gap-3">
+                        <i class="fas fa-truck text-red-600"></i> Shipping Information
+                    </h4>
+                    <form id="shipping-form" class="space-y-6" novalidate>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div class="space-y-1.5">
+                                <label class="text-xs font-bold uppercase text-slate-500 ml-1">First Name</label>
+                                <input type="text" id="firstName" placeholder="John"
+                                    class="input-field w-full px-4 py-3 rounded-2xl outline-none" required />
+                                <div class="text-red-500 text-[10px] hidden pl-1" id="firstName-error">Required.</div>
+                            </div>
+                            <div class="space-y-1.5">
+                                <label class="text-xs font-bold uppercase text-slate-500 ml-1">Last Name</label>
+                                <input type="text" id="lastName" placeholder="Doe"
+                                    class="input-field w-full px-4 py-3 rounded-2xl outline-none" required />
+                                <div class="text-red-500 text-[10px] hidden pl-1" id="lastName-error">Required.</div>
+                            </div>
+                        </div>
+
+                        <div class="space-y-1.5">
+                            <label class="text-xs font-bold uppercase text-slate-500 ml-1">City</label>
+                            <input type="text" id="city" placeholder="Baku"
+                                class="input-field w-full px-4 py-3 rounded-2xl outline-none" required />
+                            <div class="text-red-500 text-[10px] hidden pl-1" id="city-error">City is required.</div>
+                        </div>
+
+                        <div class="space-y-1.5">
+                            <label class="text-xs font-bold uppercase text-slate-500 ml-1">Shipping Address</label>
+                            <input type="text" id="address" placeholder="Nizami str. 45 / Apt 12"
+                                class="input-field w-full px-4 py-3 rounded-2xl outline-none" required />
+                            <div class="text-red-500 text-[10px] hidden pl-1" id="address-error">Address is required.</div>
+                        </div>
+
+                        <div class="space-y-1.5">
+                            <label class="text-xs font-bold uppercase text-slate-500 ml-1">Phone Number</label>
+                            <input type="tel" id="phone" placeholder="+994"
+                                class="input-field w-full px-4 py-3 rounded-2xl outline-none" required />
+                            <div class="text-red-500 text-[10px] hidden pl-1" id="phone-error">Phone is required.</div>
+                        </div>
+
+                        <div class="flex items-center gap-3 pt-4">
+                            <input type="checkbox" id="termsCheck"
+                                class="w-5 h-5 accent-red-600 rounded-lg cursor-pointer" required />
+                            <label for="termsCheck" class="text-sm text-slate-600 font-medium cursor-pointer">
+                                I agree to the <span class="text-red-600 underline">terms and conditions</span>
+                            </label>
+                            <div class="text-red-500 text-[10px] hidden" id="terms-error">Must agree.</div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <div class="w-full lg:w-5/12 space-y-6">
+                <div class="glass-card rounded-[2.5rem] p-8">
+                    <h4 class="text-xl font-bold mb-6 flex items-center gap-3">
+                        <i class="fas fa-credit-card text-red-600"></i> Payment Details
+                    </h4>
+                    <form id="payment-form" class="space-y-5" novalidate>
+                        <div class="space-y-1.5">
+                            <label class="text-xs font-bold uppercase text-slate-500 ml-1">Card Number</label>
+                            <input type="text" id="cardNumber" placeholder="0000 0000 0000 0000"
+                                class="input-field w-full px-4 py-3 rounded-2xl outline-none font-mono" required />
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-4">
+                            <div class="space-y-1.5">
+                                <label class="text-xs font-bold uppercase text-slate-500 ml-1">Expiry (MM/YY)</label>
+                                <div class="flex gap-2">
+                                    <input type="text" id="expMonth" placeholder="MM" maxlength="2"
+                                        class="input-field w-full px-3 py-3 rounded-2xl text-center outline-none" required />
+                                    <input type="text" id="expYear" placeholder="YY" maxlength="2"
+                                        class="input-field w-full px-3 py-3 rounded-2xl text-center outline-none" required />
+                                </div>
+                            </div>
+                            <div class="space-y-1.5">
+                                <label class="text-xs font-bold uppercase text-slate-500 ml-1">CVC</label>
+                                <input type="password" id="cvc" placeholder="***" maxlength="3"
+                                    class="input-field w-full px-4 py-3 rounded-2xl text-center outline-none" required />
+                            </div>
+                        </div>
+                    </form>
+                </div>
+
+                <div class="glass-card rounded-[2.5rem] p-8 bg-slate-900 !text-white">
+                    <h5 class="text-lg font-bold mb-6">Order Summary</h5>
+                    <div class="space-y-4">
+                        <div class="flex justify-between text-slate-400 font-medium">
+                            <span>Subtotal</span>
+                            <span id="subtotal" class="text-white">0.00 ₼</span>
+                        </div>
+                        <div class="flex justify-between text-slate-400 font-medium">
+                            <span>Delivery Fee</span>
+                            <span class="text-green-400 uppercase text-xs font-bold">Free</span>
+                        </div>
+                        <div class="border-t border-white/10 pt-4 mt-4">
+                            <div class="flex justify-between items-end">
+                                <span class="text-slate-400">Total Price</span>
+                                <span id="total" class="text-3xl font-black">0.00 ₼</span>
+                            </div>
+                        </div>
+                        <button id="placeOrderBtn"
+                            class="w-full bg-red-600 hover:bg-red-700 text-white font-black py-5 rounded-3xl mt-6 transition-all shadow-xl shadow-red-900/20 uppercase tracking-widest text-sm">
+                            Confirm and Pay
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="notification-wrapper">
+        <div id="success-alert"
+            class="bg-white border-l-4 border-green-500 text-slate-800 px-6 py-4 rounded-2xl shadow-2xl flex items-center space-x-4 transform transition-all duration-500 scale-0">
+            <div class="bg-green-100 p-2 rounded-full text-green-600">
+                <i class="fas fa-check-circle"></i>
+            </div>
+            <div>
+                <h4 class="font-bold text-sm">Order Placed!</h4>
+                <p class="text-xs text-slate-500">Redirecting to your dashboard...</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Form Validation Logic
+        function validateForm(formId) {
+            const form = document.getElementById(formId);
+            const inputs = form.querySelectorAll("input[required]");
+            let isValid = true;
+
+            inputs.forEach((input) => {
+                const errorElement = document.getElementById(input.id + "-error");
+
+                if (!input.value.trim() || (input.type === 'checkbox' && !input.checked)) {
+                    input.classList.add("border-red-500");
+                    if (errorElement) errorElement.classList.remove("hidden");
+                    isValid = false;
+                } else {
+                    input.classList.remove("border-red-500");
+                    if (errorElement) errorElement.classList.add("hidden");
+                }
+            });
+            return isValid;
+        }
+
+        document.addEventListener("DOMContentLoaded", function () {
+            // Calculate Totals from Cart
+            let cart = JSON.parse(localStorage.getItem("cart")) || [];
+            let subtotal = cart.reduce((acc, item) => acc + (item.price * item.quantity), 0);
+
+            document.getElementById("subtotal").textContent = subtotal.toFixed(2) + " ₼";
+            document.getElementById("total").textContent = subtotal.toFixed(2) + " ₼";
+
+            // Place Order Action
+            document.getElementById("placeOrderBtn").addEventListener("click", function () {
+                if (cart.length === 0) {
+                    alert("Your cart is empty!");
+                    return;
+                }
+
+                const isShippingValid = validateForm("shipping-form");
+                const isPaymentValid = validateForm("payment-form");
+
+                if (isShippingValid && isPaymentValid) {
+                    const alertBox = document.getElementById("success-alert");
+                    alertBox.classList.remove("scale-0");
+                    alertBox.classList.add("scale-100");
+
+                    localStorage.removeItem("cart");
+                    
+                    setTimeout(() => {
+                        window.location.href = "../HomePage/index.html";
+                    }, 3000);
+                }
+            });
+
+            // Live validation removal
+            const allInputs = document.querySelectorAll("input");
+            allInputs.forEach(input => {
+                input.addEventListener('input', () => {
+                    input.classList.remove("border-red-500");
+                    const err = document.getElementById(input.id + "-error");
+                    if(err) err.classList.add("hidden");
+                });
+            });
+        });
+    </script>
+
+    <script src="navbar.js"></script>
+    <script src="https://kit.fontawesome.com/558b0d9e50.js" crossorigin="anonymous"></script>
+    <script src="footer.js"></script>
+</body>
+
+</html>

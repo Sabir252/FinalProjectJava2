@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Log In</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+  <header class="header">
+    <div style="margin-left: 70px;" class="logo">E-commerce</div>
+
+    <nav class="nav">
+      <a style="width: 48px;height: 24px;" href="../HomePage/index.html" class="active">Home</a>
+      <a style="width: 66px;height: 24px;" href="../contact.html">Contact</a>
+      <a style="width: 48px;height: 24px;" href="../About/index.html">About</a>
+      <a style="width: 64px;height: 24px" href="../Register/index.html">Sign Up</a>
+      <a style="width: 78px;height: 32px;background-color: #db4444;text-align: center;color: white;padding-top: 7px;"
+        href="../Shop/shop.html" class="btn-red">Shop</a>
+    </nav>
+
+    <div style="margin-right: 50px;" class="search-login-wrapper">
+      <div class="search-box">
+        <input type="text" placeholder="What are you looking for?">
+        <i class="fas fa-search"></i>
+      </div>
+      <a href="#" class="btn-red2" style="background-color: #db4444;color: white;">log in</a>
+    </div>
+  </header>
+
+  <div class="wrapper">
+    <form id="auth-form">
+      <h1>Log In</h1>
+      <div class="input-box">
+        <input type="text" id="username-field" placeholder="Username">
+      </div>
+      <div class="input-box">
+        <input type="password" id="password-field" placeholder="Password">
+      </div>
+      <button type="submit" class="btn">Log In</button>
+      <div class="register-link">
+        <p>Do you have an account? <a href="../Register/index.html">Sign Up</a></p>
+      </div>
+    </form>
+  </div>
+
+  <!-- Alerts (optional, əgər style var) -->
+  <div id="success-alert" class="alert scale-0">
+    <div></div>
+  </div>
+  <div id="error-alert" class="alert scale-0">
+    <div></div>
+  </div>
+
+  <script src="../api.js"></script>
+  <script src="login.js"></script>
+</body>
+
+</html>
